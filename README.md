@@ -24,3 +24,10 @@ The browser only acts on an integrity attribute at fetch time, which is too late
 - Only standard base64 (`+` and `/`) is accepted. The URL-safe variant (`-` and `_`) is rejected because `-` is the algorithm separator and accepting it would introduce ambiguity.
 - An empty or whitespace-only attribute yields an empty array rather than throwing. A useless attribute is not a malformed one.
 - Unknown algorithms (including `sha1`, which the spec dropped) throw `SyntaxError`, as do hashes whose decoded length does not match the algorithm. This is the main reason to reach for this library: a `sha256` entry whose hash is one character short is the exact bug that silently disables SRI in browsers.
+
+## Performance
+
+The window keeps a bounded buffer, so `push` is constant time and memory does not
+grow with the length of the stream. `peak` and `trough` are linear in the window
+size, which is the trade that keeps `push` cheap.
+
